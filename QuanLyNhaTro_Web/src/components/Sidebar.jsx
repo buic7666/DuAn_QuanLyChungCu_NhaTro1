@@ -7,6 +7,7 @@ import {
   FileText,
   Gauge,
   Receipt,
+  AlertCircle,
   LogOut,
   Menu,
   X
@@ -15,7 +16,7 @@ import { useState } from 'react';
 import useAuthStore from '../store/authStore';
 
 const Sidebar = () => {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(true); 
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
 
@@ -27,6 +28,7 @@ const Sidebar = () => {
     { icon: FileText, label: 'Hợp đồng', path: '/contracts' },
     { icon: Gauge, label: 'Chỉ số Điện/Nước', path: '/meter-readings' },
     { icon: Receipt, label: 'Hóa đơn', path: '/invoices' },
+    { icon: AlertCircle, label: 'Báo cáo Sự cố', path: '/tickets' },
   ];
 
   const handleLogout = () => {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Search, Download } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search, Download, CheckCircle, XCircle } from 'lucide-react';
 import DataTable from '../components/DataTable';
 import Badge from '../components/Badge';
 import { INVOICE_STATUS } from '../utils/constants';
@@ -129,6 +129,36 @@ const InvoiceManager = () => {
     alert(`Tải PDF hóa đơn: ${invoice.invoiceNumber}`);
   };
 
+  const handleConfirmPayment = async (invoiceId) => {
+    try {
+      const response = await api.post(`/invoices/${invoiceId}/confirm-payment`);
+      if (response.success) {
+        toast.success('Đã xác nhận thanh toán');
+        fetchInvoices();
+      } else {
+        toast.error(response.message || 'Không thể xác nhận thanh toán');
+      }
+    } catch (error) {
+      console.error('Error confirming payment:', error);
+      toast.error('Lỗi khi xác nhận thanh toán');
+    }
+  };
+
+  const handleRejectPayment = async (invoiceId) => {
+    try {
+      const response = await api.post(`/invoices/${invoiceId}/reject-payment`);
+      if (response.success) {
+        toast.success('Đã từ chối thanh toán');
+        fetchInvoices();
+      } else {
+        toast.error(response.message || 'Không thể từ chối thanh toán');
+      }
+    } catch (error) {
+      console.error('Error rejecting payment:', error);
+      toast.error('Lỗi khi từ chối thanh toán');
+    }
+  };
+
   const columns = [
     { key: 'invoiceNumber', label: 'Số HĐ' },
     { key: 'roomCode', label: 'Phòng' },
@@ -147,6 +177,46 @@ const InvoiceManager = () => {
       key: 'dueDate',
       label: 'Hạn Thanh Toán',
       render: (value) => formatDate(value),
+    },
+    {
+      key: 'actions',
+      label: 'Thao Tác',
+      render: (_, invoice) => (
+        <div className="flex gap-2">
+          {invoice.status === 'PROCESSING' && (
+            <>
+              <button
+                onClick={() => handleConfirmPayment(invoice.id)}
+                className="p-2 text-green-600 hover:bg-green-50 rounded transition-colors"
+                title="Xác nhận thanh toán"
+              >
+                <CheckCircle size={18} />
+              </button>
+              <button
+                onClick={() => handleRejectPayment(invoice.id)}
+                className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                title="Từ chối thanh toán"
+              >
+                <XCircle size={18} />
+              </button>
+            </>
+          )}
+          <button
+            onClick={() => handleEditInvoice(invoice)}
+            className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+            title="Sửa"
+          >
+            <Edit2 size={18} />
+          </button>
+          <button
+            onClick={() => handleDeleteInvoice(invoice.id)}
+            className="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+            title="Xóa"
+          >
+            <Trash2 size={18} />
+          </button>
+        </div>
+      ),
     },
   ];
 

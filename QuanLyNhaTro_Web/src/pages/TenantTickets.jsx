@@ -3,6 +3,7 @@ import { Plus, MessageCircle } from 'lucide-react';
 import Badge from '../components/Badge';
 import toast from 'react-hot-toast';
 import api from '../services/api';
+import useAuthStore from '../store/authStore';
 
 const TICKET_STATUS = {
   NEW: { label: 'Mới', badge: 'bg-blue-500' },
@@ -12,6 +13,7 @@ const TICKET_STATUS = {
 };
 
 const TenantTickets = () => {
+  const { user } = useAuthStore();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -65,6 +67,7 @@ const TenantTickets = () => {
         category: formData.category,
         priority: formData.priority,
         status: 'NEW',
+        tenantId: user?.id, // Add tenant ID from auth store
       };
 
       const response = await api.post('/tickets', payload);

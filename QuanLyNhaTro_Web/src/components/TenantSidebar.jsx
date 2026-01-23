@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FileText, AlertCircle, LogOut, Menu, X } from 'lucide-react';
+import { LayoutDashboard, FileText, AlertCircle, LogOut, Menu, X, Home, Clipboard } from 'lucide-react';
 import { useState } from 'react';
 import useAuthStore from '../store/authStore';
 
@@ -10,6 +10,8 @@ const TenantSidebar = () => {
 
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/tenant/dashboard' },
+    { icon: Home, label: 'Xem phòng trống', path: '/browse-rooms' },
+    { icon: Clipboard, label: 'Hợp đồng của tôi', path: '/tenant/contracts' },
     { icon: FileText, label: 'Hóa đơn', path: '/tenant/invoices' },
     { icon: AlertCircle, label: 'Báo cáo sự cố', path: '/tenant/tickets' },
   ];

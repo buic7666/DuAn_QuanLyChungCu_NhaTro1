@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useAuthStore from '../store/authStore';
+import api from '../services/api';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -11,7 +12,6 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({ email: '', password: '' });
 
-  // Demo accounts: admin@example.com / admin123, user@example.com / user123
   const handleLogin = async (e) => {
     e.preventDefault();
     if (!formData.email || !formData.password) {
@@ -20,32 +20,36 @@ const Login = () => {
     }
 
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      let user = null;
-      if (formData.email === 'admin@example.com' && formData.password === 'admin123') {
-        user = { id: 1, email: formData.email, name: 'Admin', role: 'ADMIN' };
-      } else if (formData.email === 'user@example.com' && formData.password === 'user123') {
-        user = { id: 2, email: formData.email, name: 'Nguyễn Văn A', role: 'USER' };
-      } else if (formData.email === 'tenant@example.com' && formData.password === 'tenant123') {
-        user = { id: 3, email: formData.email, name: 'Trần Thị B', role: 'USER' };
-      } else {
-        toast.error('Email hoặc mật khẩu không đúng!');
-        setLoading(false);
-        return;
-      }
+    try {
+      const response = await api.post('/auth/login', {
+        email: formData.email,
+        password: formData.password
+      });
 
-      const token = `token_${Date.now()}`;
-      login(user, token);
-      toast.success('Đăng nhập thành công!');
-
-      if (user.role === 'ADMIN') {
-        navigate('/');
+      if (response.success && response.data) {
+        const { user, accessToken } = response.data;
+        login(user, accessToken);
+        localStorage.setItem('accessToken', accessToken);
+        if (response.data.refreshToken) {
+          localStorage.setItem('refreshToken', response.data.refreshToken);
+        }
+        
+        toast.success('Đăng nhập thành công!');
+        
+        if (user.role === 'ADMIN') {
+          navigate('/');
+        } else {
+          navigate('/tenant/dashboard');
+        }
       } else {
-        navigate('/tenant/dashboard');
+        toast.error(response.message || 'Đăng nhập thất bại!');
       }
+    } catch (error) {
+      console.error('Login error:', error);
+      toast.error('Lỗi khi đăng nhập!');
+    } finally {
       setLoading(false);
-    }, 800);
+    }
   };
 
   return (
@@ -68,10 +72,9 @@ const Login = () => {
               type="email"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="admin@example.com"
+              placeholder="email@example.com"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
             />
-            <p className="text-xs text-gray-500 mt-1">Demo: admin@example.com hoặc user@example.com</p>
           </div>
 
           <div>
@@ -92,7 +95,6 @@ const Login = () => {
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            <p className="text-xs text-gray-500 mt-1">Demo: admin123 hoặc user123</p>
           </div>
 
           <button
@@ -105,14 +107,23 @@ const Login = () => {
           </button>
         </form>
 
+        {/* Register Link */}
+        <div className="mt-6 text-center">
+          <p className="text-sm text-gray-600">
+            Chưa có tài khoản?{' '}
+            <Link to="/register" className="text-primary font-semibold hover:underline">
+              Đăng ký ngay
+            </Link>
+          </p>
+        </div>
+
         {/* Demo accounts info */}
-        <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-          <h3 className="font-semibold text-sm text-gray-900 mb-2">Tài khoản Demo:</h3>
+        <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+          <h3 className="font-semibold text-sm text-gray-900 mb-2">Tài khoản Admin mặc định:</h3>
           <ul className="text-xs text-gray-700 space-y-1">
-            <li>👨‍💼 Admin: <code className="bg-gray-200 px-1">admin@example.com</code> / <code className="bg-gray-200 px-1">admin123</code></li>
-            <li>👤 User 1: <code className="bg-gray-200 px-1">user@example.com</code> / <code className="bg-gray-200 px-1">user123</code></li>
-            <li>👤 User 2: <code className="bg-gray-200 px-1">tenant@example.com</code> / <code className="bg-gray-200 px-1">tenant123</code></li>
+            <li>👨‍💼 Admin: <code className="bg-gray-200 px-1">admin@nhatro.com</code> / <code className="bg-gray-200 px-1">admin123</code></li>
           </ul>
+          <p className="text-xs text-gray-500 mt-2">Tài khoản khách thuê: đăng ký mới hoặc dùng DB có sẵn</p>
         </div>
       </div>
     </div>

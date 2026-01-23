@@ -1,0 +1,15 @@
+{
+  "workspace": {
+    "id": "112bc9dd-d43e-4660-8a8c-709757f1622f"
+  },
+  "entities": {
+    "environments": [],
+    "flows": [],
+    "globals": [],
+    "mocks": [],
+    "specs": [],
+    "collections": [
+      "..\\QuanLyNhaTro_Postman_Collection.json"
+    ]
+  }
+}

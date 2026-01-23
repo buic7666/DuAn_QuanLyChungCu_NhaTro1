@@ -33,6 +33,7 @@ const Dashboard = () => {
       let totalBuildings = 0;
       let totalRooms = 0;
       let occupiedRooms = 0;
+      let reservedRooms = 0;
       let totalTenants = 0;
       let monthlyRevenue = 0;
       let pendingInvoices = 0;
@@ -49,9 +50,23 @@ const Dashboard = () => {
         occupiedRooms = roomsRes.data.filter(r => r.status === 'OCCUPIED').length;
       }
 
-      // Process contracts (to count tenants)
+      // Process contracts (to count unique tenants & rooms đang cọc)
       if (contractsRes.success && contractsRes.data) {
-        totalTenants = contractsRes.data.filter(c => c.status === 'ACTIVE').length;
+        // Chỉ đếm số người thuê unique (không trùng lặp) từ hợp đồng ACTIVE
+        const activeTenantIds = contractsRes.data
+          .filter(c => c.status === 'ACTIVE')
+          .map(c => c.tenantId)
+          .filter(id => id != null); // loại bỏ null/undefined
+        
+        // Đếm số tenant unique bằng Set
+        totalTenants = new Set(activeTenantIds).size;
+
+        // Đếm số phòng đang ở trạng thái "cọc" dựa trên hợp đồng PENDING
+        const pendingRoomCodes = contractsRes.data
+          .filter(c => c.status === 'PENDING')
+          .map(c => c.roomCode)
+          .filter(code => code); // loại bỏ null/empty
+        reservedRooms = new Set(pendingRoomCodes).size;
       }
 
       // Process invoices
@@ -66,7 +81,7 @@ const Dashboard = () => {
         totalBuildings,
         totalRooms,
         occupiedRooms,
-        reservedRooms: 0,
+        reservedRooms,
         totalTenants,
         monthlyRevenue,
         pendingInvoices,

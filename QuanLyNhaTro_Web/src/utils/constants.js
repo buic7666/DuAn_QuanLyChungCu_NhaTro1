@@ -24,6 +24,7 @@ export const CONTRACT_STATUS = {
 // Invoice Status
 export const INVOICE_STATUS = {
   PENDING: { value: 'PENDING', label: 'Chưa thanh toán', badge: 'bg-yellow-500' },
+  PROCESSING: { value: 'PROCESSING', label: 'Đang xử lý', badge: 'bg-blue-500' },
   PAID: { value: 'PAID', label: 'Đã thanh toán', badge: 'bg-green-500' },
   OVERDUE: { value: 'OVERDUE', label: 'Quá hạn', badge: 'bg-red-500' },
 };
